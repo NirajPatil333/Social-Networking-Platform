@@ -4,8 +4,8 @@ import models
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from models import User, Post, Comment, Like
-from schemas import UserCreate, UserResponse, PostCreate, CommentCreate, LikeCreate
+from models import User, Post, Comment, Like, Friendship
+from schemas import UserCreate, UserResponse, PostCreate, CommentCreate, LikeCreate, FriendshipCreate
 from schemas import UserLogin
 from security import get_password_hash, verify_password
 
@@ -288,3 +288,113 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
         "user_id": user.id,
         "username": user.username
     }
+
+# Friendship
+@app.post("/friend-requests")
+def send_friend_request(
+    request: FriendshipCreate,
+    db: Session = Depends(get_db)
+):
+    if request.requester_id == request.receiver_id:
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot send a friend request to yourself"
+        )
+
+    requester = db.query(User).filter(
+        User.id == request.requester_id
+    ).first()
+
+    receiver = db.query(User).filter(
+        User.id == request.receiver_id
+    ).first()
+
+    if not requester or not receiver:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    existing_request = db.query(Friendship).filter(
+        Friendship.requester_id == request.requester_id,
+        Friendship.receiver_id == request.receiver_id
+    ).first()
+
+    if existing_request:
+        raise HTTPException(
+            status_code=400,
+            detail="Friend request already exists"
+        )
+
+    new_request = Friendship(
+        requester_id=request.requester_id,
+        receiver_id=request.receiver_id,
+        status="pending"
+    )
+
+    db.add(new_request)
+    db.commit()
+    db.refresh(new_request)
+
+    return {
+        "message": "Friend request sent successfully",
+        "request_id": new_request.id,
+        "status": new_request.status
+    }
+
+@app.get("/friend-requests/{user_id}")
+def get_friend_requests(user_id: int, db: Session = Depends(get_db)):
+
+    requests = db.query(Friendship).filter(
+        Friendship.receiver_id == user_id,
+        Friendship.status == "pending"
+    ).all()
+
+    return requests
+
+@app.put("/friend-requests/{request_id}/accept")
+def accept_friend_request(request_id: int, db: Session = Depends(get_db)):
+
+    request = db.query(Friendship).filter(
+        Friendship.id == request_id
+    ).first()
+
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+
+    if request.status != "pending":
+        raise HTTPException(status_code=400, detail="Request is not pending")
+
+    request.status = "accepted"
+    db.commit()
+
+    return {"message": "Friend request accepted"}
+
+@app.put("/friend-requests/{request_id}/reject")
+def reject_friend_request(request_id: int, db: Session = Depends(get_db)):
+
+    request = db.query(Friendship).filter(
+        Friendship.id == request_id
+    ).first()
+
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+
+    if request.status != "pending":
+        raise HTTPException(status_code=400, detail="Request is not pending")
+
+    request.status = "rejected"
+    db.commit()
+
+    return {"message": "Friend request rejected"}
+
+@app.get("/friends/{user_id}")
+def get_friends(user_id: int, db: Session = Depends(get_db)):
+
+    friends = db.query(Friendship).filter(
+        ((Friendship.requester_id == user_id) |
+         (Friendship.receiver_id == user_id)),
+        Friendship.status == "accepted"
+    ).all()
+
+    return friends

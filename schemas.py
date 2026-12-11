@@ -41,3 +41,7 @@ class LikeCreate(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+class FriendshipCreate(BaseModel):
+    requester_id: int
+    receiver_id: int
