@@ -1,17 +1,84 @@
-from fastapi import FastAPI
+from fastapi import FastAPI , WebSocket, WebSocketDisconnect
 from database import engine, Base
-import models
+import models 
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from models import User, Post, Comment, Like, Friendship
-from schemas import UserCreate, UserResponse, PostCreate, CommentCreate, LikeCreate, FriendshipCreate
+from models import User, Post, Comment, Like, Friendship, ActivityFeed
+from schemas import UserCreate, UserResponse, PostCreate, CommentCreate, LikeCreate, FriendshipCreate, MessageCreate
 from schemas import UserLogin
 from security import get_password_hash, verify_password
+from models import Message
 
-Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI()
+
+def create_activity(db, user_id , activity_type, description):
+    activity = ActivityFeed(
+        user_id= user_id,
+        activity_type = activity_type,
+        description = description
+    )
+    db.add(activity)
+    db.commit()
+    db.refresh(activity)
+
+    return activity
+
+class ConnectionManager:
+
+    def __init__(self):
+        self.active_connections = {}
+
+    async def connect(self, websocket: WebSocket, user_id: int):
+        await websocket.accept()
+        self.active_connections[user_id] = websocket
+
+    def disconnect(self, user_id: int):
+        self.active_connections.pop(user_id, None)
+
+    async def send_message(self, message: dict, receiver_id: int):
+        if receiver_id in self.active_connections:
+            websocket = self.active_connections[receiver_id]
+            await websocket.send_json(message)
+            return True
+
+        return False
+
+
+manager = ConnectionManager()
+
+
+@app.websocket("/ws/{user_id}")
+async def websocket_endpoint(websocket: WebSocket, user_id: int):
+
+    await manager.connect(websocket, user_id)
+
+    try:
+        while True:
+            data = await websocket.receive_json()
+
+            receiver_id = data["receiver_id"]
+
+            message = {
+                "sender_id": user_id,
+                "receiver_id": receiver_id,
+                "content": data["content"]
+            }
+
+            delivered = await manager.send_message(
+                message,
+                receiver_id
+            )
+
+            await websocket.send_json({
+                "status": "delivered" if delivered else "receiver_offline",
+                "message": message
+            })
+
+    except WebSocketDisconnect:
+        manager.disconnect(user_id)
 
 @app.post("/users")
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
@@ -78,6 +145,13 @@ def create_post(post: PostCreate, db: Session = Depends(get_db)):
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
+
+    create_activity(
+    db,
+    post.user_id,
+    "post",
+    "Created a new post"
+    )
 
     return {
         "message": "Post created successfully",
@@ -176,6 +250,13 @@ def create_comment(
     db.commit()
     db.refresh(new_comment)
 
+    create_activity(
+    db,
+    comment.user_id,
+    "comment",
+    "Added a comment"
+    )
+
     return {
         "message": "Comment created successfully",
         "comment_id": new_comment.id,
@@ -239,6 +320,13 @@ def create_like(like: LikeCreate, db: Session = Depends(get_db)):
     db.add(new_like)
     db.commit()
     db.refresh(new_like)
+
+    create_activity(
+    db,
+    like.user_id,
+    "like",
+    "Liked a post"
+    )
 
     return {
         "message": "Post liked successfully",
@@ -398,3 +486,77 @@ def get_friends(user_id: int, db: Session = Depends(get_db)):
     ).all()
 
     return friends
+
+from sqlalchemy import or_, and_
+
+@app.post("/messages")
+def send_message(message: MessageCreate, db: Session = Depends(get_db)):
+
+    sender = db.query(User).filter(
+        User.id == message.sender_id
+    ).first()
+
+    receiver = db.query(User).filter(
+        User.id == message.receiver_id
+    ).first()
+
+    if not sender or not receiver:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if message.sender_id == message.receiver_id:
+        raise HTTPException(status_code=400, detail="Cannot message yourself")
+
+    if not message.content.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+
+    new_message = Message(
+        sender_id=message.sender_id,
+        receiver_id=message.receiver_id,
+        content=message.content
+    )
+
+    db.add(new_message)
+    db.commit()
+    db.refresh(new_message)
+
+    return {
+        "message": "Message sent successfully",
+        "message_id": new_message.id,
+        "sender_id": new_message.sender_id,
+        "receiver_id": new_message.receiver_id,
+        "content": new_message.content
+    }
+
+
+@app.get("/messages/{user1_id}/{user2_id}")
+def get_messages(
+    user1_id: int,
+    user2_id: int,
+    db: Session = Depends(get_db)
+):
+
+    messages = db.query(Message).filter(
+        or_(
+            and_(
+                Message.sender_id == user1_id,
+                Message.receiver_id == user2_id
+            ),
+            and_(
+                Message.sender_id == user2_id,
+                Message.receiver_id == user1_id
+            )
+        )
+    ).order_by(Message.id.asc()).all()
+
+    return messages
+
+@app.get("/activity-feed")
+def get_activity_feed(db: Session = Depends(get_db)):
+
+    activities = (
+        db.query(ActivityFeed)
+        .order_by(ActivityFeed.created_at.desc())
+        .all()
+    )
+
+    return activities

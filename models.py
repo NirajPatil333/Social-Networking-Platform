@@ -1,6 +1,8 @@
 from sqlalchemy import String , Integer , Column , ForeignKey , Text , Boolean , UniqueConstraint
 from sqlalchemy.orm import relationship
 from database import Base
+from sqlalchemy import DateTime
+from sqlalchemy.sql import func
 
 
 class User(Base):
@@ -100,3 +102,15 @@ class Notification(Base):
     is_read=Column(Boolean, default=False)
 
     user = relationship("User" , back_populates="notifications")
+
+
+class ActivityFeed(Base):
+    __tablename__ ="activity_feed"
+
+    id= Column(Integer, primary_key=True , index=True)
+    user_id = Column(Integer, ForeignKey("users.id") , nullable=False)
+    activity_type=Column(String(50), nullable=False)
+    description=Column(String(255), nullable=False)
+    created_at =Column(DateTime ,server_default=func.now())
+
+    user= relationship("User")

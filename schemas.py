@@ -45,3 +45,8 @@ class UserLogin(BaseModel):
 class FriendshipCreate(BaseModel):
     requester_id: int
     receiver_id: int
+
+class MessageCreate(BaseModel):
+    sender_id: int
+    receiver_id: int
+    content : str
