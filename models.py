@@ -12,12 +12,12 @@ class User(Base):
     username = Column(String(50) , unique=True, nullable=False)
     email= Column(String(100) , unique=True, nullable=False)
     password_hash = Column(String(255) , nullable=False)
+    profile_photo =Column(String(255), nullable=True)
 
     posts = relationship("Post" , back_populates="owner")
     comments = relationship("Comment", back_populates="author")
     likes = relationship("Like", back_populates="user")
     notifications =relationship("Notification", back_populates="user")
-
 
     send_request= relationship("Friendship" , foreign_keys="Friendship.requester_id", back_populates="requester")
     received_request= relationship("Friendship" , foreign_keys="Friendship.receiver_id",   back_populates="receiver")

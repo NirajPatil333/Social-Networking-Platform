@@ -50,3 +50,12 @@ class MessageCreate(BaseModel):
     sender_id: int
     receiver_id: int
     content : str
+
+class NotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    message: str
+    is_read: bool
+
+    class Config:
+        from_attributes = True

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Network - Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <h2>Social Network</h2>
+        <div>
+            <span id="welcomeUser"></span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- User Profile -->
+        <section class="post-card">
+            <h2>My Profile</h2>
+
+            <p id="profileUsername">Loading profile...</p>
+            <p id="profileEmail"></p>
+
+            <input type="text" id="newUsername" placeholder="Enter new username">
+
+            <input type="text" id="profilePhoto" placeholder="Profile photo URL (optional)">
+
+            <button id="updateProfileBtn">Update Profile</button>
+            <p id="profileMessage"></p>
+        </section>
+
+        <!-- Notifications -->
+        <section class="post-card">
+            <h2>Notifications</h2>
+            <div id="notificationsContainer">
+                Loading notifications...
+            </div>
+        </section>
+
+
+        <!-- Friend Requests -->
+        <section class="post-card">
+            <h2>Friend Requests</h2>
+
+            <div id="friendRequestsContainer">
+                Loading friend requests...
+            </div>
+        </section>
+
+        <!-- My Connections -->
+        <section class="post-card">
+            <h2>My Friends</h2>
+
+            <div id="friendsContainer">
+                Loading friends...
+            </div>
+        </section>
+
+
+        <!-- Activity Feed -->
+        <section class="post-card">
+            <h2>Recent Activity</h2>
+
+            <div id="activityContainer">
+                Loading activity...
+            </div>
+        </section>
+
+
+
+        <!-- User Search -->
+        <section class="post-card">
+            <h2>Find People</h2>
+
+            <input type="text" id="searchUsername" placeholder="Search users by username...">
+
+            <button id="searchUsersBtn">Search</button>
+
+            <div id="searchResults"></div>
+        </section>
+
+        <!-- Messaging -->
+        <section class="post-card">
+            <h2>Messages</h2>
+
+            <p id="chatWith">Select a user to start chatting.</p>
+
+            <div id="messagesContainer"></div>
+
+            <input type="text" id="messageInput" placeholder="Write a message...">
+
+            <button id="sendMessageBtn">Send Message</button>
+            <p id="messageStatus"></p>
+        </section>
+
+
+
+        <section class="create-post">
+            <h2>Create a Post</h2>
+
+            <textarea id="postContent" placeholder="What's on your mind?"></textarea>
+
+            <button id="createPostBtn">Publish Post</button>
+            <p id="postMessage"></p>
+        </section>
+
+        <section class="feed">
+            <h2>Recent Posts</h2>
+            <div id="postsContainer"></div>
+        </section>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

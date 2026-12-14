@@ -4,15 +4,22 @@ import models
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from models import User, Post, Comment, Like, Friendship, ActivityFeed
+from models import User, Post, Comment, Like, Friendship, ActivityFeed , Notification
 from schemas import UserCreate, UserResponse, PostCreate, CommentCreate, LikeCreate, FriendshipCreate, MessageCreate
-from schemas import UserLogin
+from schemas import UserLogin, NotificationResponse
 from security import get_password_hash, verify_password
 from models import Message
 
-
-
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def create_activity(db, user_id , activity_type, description):
     activity = ActivityFeed(
@@ -25,6 +32,20 @@ def create_activity(db, user_id , activity_type, description):
     db.refresh(activity)
 
     return activity
+
+def save_notification(db, user_id, message):
+
+    notification = Notification(
+        user_id=user_id,
+        message=message,
+        is_read=False
+    )
+
+    db.add(notification)
+    db.commit()
+    db.refresh(notification)
+
+    return notification
 
 class ConnectionManager:
 
@@ -215,6 +236,7 @@ def delete_post(post_id: int, db: Session = Depends(get_db)):
         "post_id": post_id
     }
 
+
 @app.post("/comments")
 def create_comment(
     comment: CommentCreate,
@@ -251,11 +273,19 @@ def create_comment(
     db.refresh(new_comment)
 
     create_activity(
-    db,
-    comment.user_id,
-    "comment",
-    "Added a comment"
+        db,
+        comment.user_id,
+        "comment",
+        "Added a comment"
     )
+
+    # Notify the post owner
+    if post.user_id != comment.user_id:
+        save_notification(
+            db,
+            post.user_id,
+            f"User {comment.user_id} commented on your post"
+        )
 
     return {
         "message": "Comment created successfully",
@@ -264,25 +294,6 @@ def create_comment(
         "user_id": new_comment.user_id,
         "post_id": new_comment.post_id
     }
-
-@app.get("/posts/{post_id}/comments")
-def get_comments(post_id: int, db: Session = Depends(get_db)):
-
-    post = db.query(Post).filter(
-        Post.id == post_id
-    ).first()
-
-    if not post:
-        raise HTTPException(
-            status_code=404,
-            detail="Post not found"
-        )
-
-    comments = db.query(Comment).filter(
-        Comment.post_id == post_id
-    ).all()
-
-    return comments
 
 @app.post("/likes")
 def create_like(like: LikeCreate, db: Session = Depends(get_db)):
@@ -322,11 +333,15 @@ def create_like(like: LikeCreate, db: Session = Depends(get_db)):
     db.refresh(new_like)
 
     create_activity(
-    db,
-    like.user_id,
-    "like",
-    "Liked a post"
+        db,
+        like.user_id,
+        "like",
+        "Liked a post"
     )
+    
+    # Create notification for post owner
+    if post.user_id != like.user_id:
+        save_notification(db,post.user_id,f"User {like.user_id} liked your post")
 
     return {
         "message": "Post liked successfully",
@@ -346,6 +361,20 @@ def get_likes(post_id: int, db: Session = Depends(get_db)):
     likes = db.query(Like).filter(Like.post_id == post_id).all()
 
     return likes
+
+@app.get("/posts/{post_id}/comments")
+def get_post_comments(post_id: int, db: Session = Depends(get_db)):
+
+    post = db.query(Post).filter(Post.id == post_id).first()
+
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    comments = db.query(Comment).filter(
+        Comment.post_id == post_id
+    ).all()
+
+    return comments
 
 @app.post("/login")
 def login(user_data: UserLogin, db: Session = Depends(get_db)):
@@ -378,6 +407,28 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
     }
 
 # Friendship
+@app.get("/friend-requests/{user_id}")
+def get_friend_requests(user_id: int, db: Session = Depends(get_db)):
+
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    requests = db.query(Friendship).filter(
+        Friendship.receiver_id == user_id,
+        Friendship.status == "pending"
+    ).all()
+
+    return [
+        {
+            "id": request.id,
+            "requester_id": request.requester_id,
+            "receiver_id": request.receiver_id,
+            "status": request.status
+        }
+        for request in requests
+    ]
 @app.post("/friend-requests")
 def send_friend_request(
     request: FriendshipCreate,
@@ -424,21 +475,18 @@ def send_friend_request(
     db.commit()
     db.refresh(new_request)
 
+    # Notify the receiver
+    save_notification(
+        db,
+        request.receiver_id,
+        f"User {request.requester_id} sent you a friend request"
+    )
+
     return {
         "message": "Friend request sent successfully",
         "request_id": new_request.id,
         "status": new_request.status
     }
-
-@app.get("/friend-requests/{user_id}")
-def get_friend_requests(user_id: int, db: Session = Depends(get_db)):
-
-    requests = db.query(Friendship).filter(
-        Friendship.receiver_id == user_id,
-        Friendship.status == "pending"
-    ).all()
-
-    return requests
 
 @app.put("/friend-requests/{request_id}/accept")
 def accept_friend_request(request_id: int, db: Session = Depends(get_db)):
@@ -560,3 +608,122 @@ def get_activity_feed(db: Session = Depends(get_db)):
     )
 
     return activities
+
+@app.get("/users/{user_id}/profile")
+def get_user_profile(user_id: int, db: Session = Depends(get_db)):
+
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "profile_photo": user.profile_photo
+    }
+
+@app.put("/users/{user_id}/profile")
+def update_user_profile(
+    user_id: int,
+    username: str,
+    profile_photo: str = None,
+    db: Session = Depends(get_db)
+):
+
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    existing_user = db.query(User).filter(
+        User.username == username,
+        User.id != user_id
+    ).first()
+
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+
+    user.username = username
+    user.profile_photo = profile_photo
+
+    db.commit()
+    db.refresh(user)
+
+    return {
+        "message": "Profile updated successfully",
+        "username": user.username,
+        "profile_photo": user.profile_photo
+    }
+
+@app.post("/notifications")
+def create_notification(
+    user_id: int,
+    message: str,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    notification = Notification(
+        user_id=user_id,
+        message=message,
+        is_read=False
+    )
+
+    db.add(notification)
+    db.commit()
+    db.refresh(notification)
+
+    return notification
+
+@app.get("/notifications/{user_id}", response_model=list[NotificationResponse])
+def get_notifications(user_id: int, db: Session = Depends(get_db)):
+
+    notifications = (
+        db.query(Notification)
+        .filter(Notification.user_id == user_id)
+        .order_by(Notification.id.desc())
+        .all()
+    )
+
+    return notifications
+
+@app.put("/notifications/{notification_id}/read")
+def mark_notification_read(
+    notification_id: int,
+    db: Session = Depends(get_db)
+):
+    notification = db.query(Notification).filter(
+        Notification.id == notification_id
+    ).first()
+
+    if not notification:
+        raise HTTPException(status_code=404, detail="Notification not found")
+
+    notification.is_read = True
+    db.commit()
+
+    return {"message": "Notification marked as read"}
+
+
+@app.get("/search/users")
+def search_users(
+    username: str,
+    db: Session = Depends(get_db)
+):
+    users = db.query(User).filter(
+        User.username.ilike(f"%{username}%")
+    ).all()
+
+    return [
+        {
+            "id": user.id,
+            "username": user.username,
+            "profile_photo": user.profile_photo
+        }
+        for user in users
+    ]
