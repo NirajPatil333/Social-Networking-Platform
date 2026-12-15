@@ -228,15 +228,32 @@ def delete_post(post_id: int, db: Session = Depends(get_db)):
             detail="Post not found"
         )
 
-    db.delete(post)
-    db.commit()
+    try:
+        # Delete related comments
+        db.query(Comment).filter(
+            Comment.post_id == post_id
+        ).delete(synchronize_session=False)
 
-    return {
-        "message": "Post deleted successfully",
-        "post_id": post_id
-    }
+        # Delete related likes
+        db.query(Like).filter(
+            Like.post_id == post_id
+        ).delete(synchronize_session=False)
 
+        # Delete the post
+        db.delete(post)
+        db.commit()
 
+        return {
+            "message": "Post deleted successfully",
+            "post_id": post_id
+        }
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 @app.post("/comments")
 def create_comment(
     comment: CommentCreate,

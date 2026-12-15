@@ -26,40 +26,106 @@ async function loadPosts() {
 
         postsContainer.replaceChildren();
 
+
         for (const post of posts) {
             const card = document.createElement("div");
-            card.className = "post-card";
+            card.className = "post-card social-post";
+
+            // Post header
+            const postHeader = document.createElement("div");
+            postHeader.className = "post-header";
 
             const author = document.createElement("strong");
-            author.textContent = `User ${post.user_id}`;
+            author.className = "post-author";
+            author.textContent = `👤 User ${post.user_id}`;
 
+            const postLabel = document.createElement("span");
+            postLabel.className = "post-label";
+            postLabel.textContent = "Post";
+
+            postHeader.append(author, postLabel);
+
+            // Post content
             const content = document.createElement("p");
+            content.className = "post-content";
             content.textContent = post.content;
 
+            // Post actions
+            const actions = document.createElement("div");
+            actions.className = "post-actions";
+
             const likeButton = document.createElement("button");
-            likeButton.textContent = "Like";
+            likeButton.className = "like-button";
+            likeButton.textContent = "♥ Like";
 
             const likeCount = document.createElement("span");
+            likeCount.className = "like-count";
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Delete";
+
+            actions.append(likeButton, likeCount);
+
+            if (Number(post.user_id) === Number(userId)) {
+
+                actions.append(deleteButton);
+
+                deleteButton.addEventListener("click", async () => {
+                    const confirmDelete = confirm(
+                        "Are you sure you want to delete this post?"
+                    );
+
+                    if (!confirmDelete) return;
+
+                    try {
+                        const response = await fetch(`${API}/posts/${post.id}`, {
+                            method: "DELETE"
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Failed to delete post");
+                        }
+
+                        loadPosts();
+
+                    } catch (error) {
+                        console.error(error);
+                        alert("Could not delete the post.");
+                    }
+                });
+            }
+            // Comments section
+            const commentsSection = document.createElement("div");
+            commentsSection.className = "comments-section";
 
             const commentInput = document.createElement("input");
+            commentInput.className = "comment-input";
             commentInput.placeholder = "Write a comment...";
 
             const commentButton = document.createElement("button");
+            commentButton.className = "comment-button";
             commentButton.textContent = "Comment";
 
-            const commentsContainer = document.createElement("div");
+            const commentForm = document.createElement("div");
+            commentForm.className = "comment-form";
 
+            commentForm.append(commentInput, commentButton);
+
+            const commentsContainer = document.createElement("div");
+            commentsContainer.className = "comments-list";
+
+            commentsSection.append(commentForm, commentsContainer);
+
+            // Add everything to the post card
             card.append(
-                author,
+                postHeader,
                 content,
-                likeButton,
-                likeCount,
-                commentInput,
-                commentButton,
-                commentsContainer
+                actions,
+                commentsSection
             );
 
             postsContainer.appendChild(card);
+
 
             // Load like count
             async function updateLikeCount() {
@@ -161,41 +227,41 @@ async function loadPosts() {
 
 // Create a post
 document.getElementById("createPostBtn")
-.addEventListener("click", async () => {
-    const content = document.getElementById("postContent").value.trim();
-    const postMessage = document.getElementById("postMessage");
+    .addEventListener("click", async () => {
+        const content = document.getElementById("postContent").value.trim();
+        const postMessage = document.getElementById("postMessage");
 
-    if (!content) {
-        postMessage.textContent = "Please write something.";
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API}/posts`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                content: content,
-                user_id: userId
-            })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            document.getElementById("postContent").value = "";
-            postMessage.textContent = "Post published successfully!";
-            await loadPosts();
-        } else {
-            postMessage.textContent = data.detail || "Unable to publish post.";
+        if (!content) {
+            postMessage.textContent = "Please write something.";
+            return;
         }
 
-    } catch (error) {
-        postMessage.textContent = "Server connection failed.";
-    }
-});
+        try {
+            const response = await fetch(`${API}/posts`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    content: content,
+                    user_id: userId
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById("postContent").value = "";
+                postMessage.textContent = "Post published successfully!";
+                await loadPosts();
+            } else {
+                postMessage.textContent = data.detail || "Unable to publish post.";
+            }
+
+        } catch (error) {
+            postMessage.textContent = "Server connection failed.";
+        }
+    });
 
 // Logout
 document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -237,46 +303,46 @@ async function loadProfile() {
 
 // Update user profile
 document.getElementById("updateProfileBtn")
-.addEventListener("click", async () => {
+    .addEventListener("click", async () => {
 
-    const username = document.getElementById("newUsername").value.trim();
-    const profilePhoto = document.getElementById("profilePhoto").value.trim();
-    const message = document.getElementById("profileMessage");
+        const username = document.getElementById("newUsername").value.trim();
+        const profilePhoto = document.getElementById("profilePhoto").value.trim();
+        const message = document.getElementById("profileMessage");
 
-    if (!username) {
-        message.textContent = "Username cannot be empty.";
-        return;
-    }
-
-    const params = new URLSearchParams({
-        username: username,
-        profile_photo: profilePhoto
-    });
-
-    try {
-        const response = await fetch(
-            `${API}/users/${userId}/profile?${params}`,
-            { method: "PUT" }
-        );
-
-        const data = await response.json();
-
-        if (response.ok) {
-            message.textContent = "Profile updated successfully!";
-            localStorage.setItem("username", username);
-
-            document.getElementById("welcomeUser").textContent =
-                "Welcome, " + username;
-
-            await loadProfile();
-        } else {
-            message.textContent = data.detail || "Profile update failed.";
+        if (!username) {
+            message.textContent = "Username cannot be empty.";
+            return;
         }
 
-    } catch (error) {
-        message.textContent = "Server connection failed.";
-    }
-});
+        const params = new URLSearchParams({
+            username: username,
+            profile_photo: profilePhoto
+        });
+
+        try {
+            const response = await fetch(
+                `${API}/users/${userId}/profile?${params}`,
+                { method: "PUT" }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+                message.textContent = "Profile updated successfully!";
+                localStorage.setItem("username", username);
+
+                document.getElementById("welcomeUser").textContent =
+                    "Welcome, " + username;
+
+                await loadProfile();
+            } else {
+                message.textContent = data.detail || "Profile update failed.";
+            }
+
+        } catch (error) {
+            message.textContent = "Server connection failed.";
+        }
+    });
 
 // Load notifications
 async function loadNotifications() {
@@ -346,7 +412,7 @@ let selectedChatUser = null;
 
 // Search users
 document.getElementById("searchUsersBtn")
-.addEventListener("click", searchUsers);
+    .addEventListener("click", searchUsers);
 
 async function searchUsers() {
     const username = document.getElementById("searchUsername").value.trim();
@@ -386,36 +452,36 @@ async function searchUsers() {
             name.textContent = user.username;
 
             const button = document.createElement("button");
-button.textContent = "Message";
+            button.textContent = "Message";
 
-const friendButton = document.createElement("button");
-friendButton.textContent = "Add Friend";
+            const friendButton = document.createElement("button");
+            friendButton.textContent = "Add Friend";
 
-friendButton.addEventListener("click", async () => {
-    try {
-        const response = await fetch(`${API}/friend-requests`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                requester_id: userId,
-                receiver_id: user.id
-            })
-        });
+            friendButton.addEventListener("click", async () => {
+                try {
+                    const response = await fetch(`${API}/friend-requests`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            requester_id: userId,
+                            receiver_id: user.id
+                        })
+                    });
 
-        const data = await response.json();
+                    const data = await response.json();
 
-        if (response.ok) {
-            friendButton.textContent = "Request Sent";
-            friendButton.disabled = true;
-        } else {
-            alert(data.detail || "Unable to send request");
-        }
-    } catch (error) {
-        alert("Server connection failed");
-    }
-});
+                    if (response.ok) {
+                        friendButton.textContent = "Request Sent";
+                        friendButton.disabled = true;
+                    } else {
+                        alert(data.detail || "Unable to send request");
+                    }
+                } catch (error) {
+                    alert("Server connection failed");
+                }
+            });
 
             button.addEventListener("click", () => {
                 openChat(user);
@@ -434,6 +500,8 @@ friendButton.addEventListener("click", async () => {
 // Open conversation
 async function openChat(user) {
     selectedChatUser = user;
+
+    showSection("messages");
 
     document.getElementById("chatWith").textContent =
         "Chat with " + user.username;
@@ -484,7 +552,7 @@ async function loadMessages() {
 
 // Send message
 document.getElementById("sendMessageBtn")
-.addEventListener("click", sendMessage);
+    .addEventListener("click", sendMessage);
 
 async function sendMessage() {
     const input = document.getElementById("messageInput");
@@ -516,20 +584,20 @@ async function sendMessage() {
 
         const data = await response.json();
 
-       if (response.ok) {
-    input.value = "";
+        if (response.ok) {
+            input.value = "";
 
-    if (socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({
-            receiver_id: selectedChatUser.id,
-            content: content
-        }));
-    } else {
-        status.textContent = "Message saved. Live connection unavailable.";
-    }
+            if (socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({
+                    receiver_id: selectedChatUser.id,
+                    content: content
+                }));
+            } else {
+                status.textContent = "Message saved. Live connection unavailable.";
+            }
 
-    await loadMessages();
-}
+            await loadMessages();
+        }
 
     } catch (error) {
         status.textContent = "Server connection failed.";
@@ -791,3 +859,57 @@ async function loadFriendRequests() {
 }
 
 loadFriendRequests();
+
+
+// =========================
+// SIDEBAR NAVIGATION
+// =========================
+
+const navLinks = document.querySelectorAll(".nav-link");
+const pageSections = document.querySelectorAll(".page-section");
+
+function showSection(sectionId) {
+
+    // Hide all sections
+    pageSections.forEach(section => {
+        section.classList.remove("active-section");
+    });
+
+    // Remove active state from all navigation buttons
+    navLinks.forEach(link => {
+        link.classList.remove("active");
+    });
+
+    // Display selected section
+    const selectedSection = document.getElementById(sectionId);
+
+    if (selectedSection) {
+        selectedSection.classList.add("active-section");
+    }
+
+    // Highlight selected navigation button
+    const selectedLink = document.querySelector(
+        `.nav-link[data-section="${sectionId}"]`
+    );
+
+    if (selectedLink) {
+        selectedLink.classList.add("active");
+    }
+}
+
+// Handle sidebar clicks
+navLinks.forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        const sectionId = link.dataset.section;
+
+        showSection(sectionId);
+
+    });
+
+});
+
+// Show Dashboard by default
+showSection("dashboard");
+

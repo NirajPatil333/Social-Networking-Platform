@@ -1,4 +1,8 @@
 
+/* =========================
+   GLOBAL STYLES
+========================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -8,7 +12,56 @@
 body {
     font-family: Arial, sans-serif;
     background: #f1f5f9;
+    color: #1e293b;
 }
+
+input, textarea, button {
+    font-family: inherit;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus, textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+button {
+    padding: 11px 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.hidden {
+    display: none;
+}
+
+
+/* =========================
+   LOGIN / REGISTER PAGE
+========================= */
 
 .auth-container {
     min-height: 100vh;
@@ -23,11 +76,11 @@ body {
     width: 100%;
     max-width: 400px;
     padding: 35px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
 }
 
-h1 {
+.auth-box h1 {
     text-align: center;
     color: #2563eb;
     margin-bottom: 8px;
@@ -39,33 +92,13 @@ h1 {
     margin-bottom: 25px;
 }
 
-h2 {
+.auth-box h2 {
     margin-bottom: 20px;
     color: #1e293b;
 }
 
-input {
+.auth-box button {
     width: 100%;
-    padding: 12px;
-    margin-bottom: 15px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 15px;
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-button:hover {
-    background: #1d4ed8;
 }
 
 form p {
@@ -74,119 +107,223 @@ form p {
     color: #64748b;
 }
 
-a {
-    color: #2563eb;
-    text-decoration: none;
-}
-
-.hidden {
-    display: none;
-}
-
 #message {
     margin-top: 15px;
     text-align: center;
 }
 
 
+/* =========================
+   DASHBOARD HEADER
+========================= */
+
 .dashboard-header {
+    height: 70px;
     background: white;
-    padding: 18px 5%;
+    padding: 0 35px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .dashboard-header h2 {
     color: #2563eb;
+    font-size: 23px;
     margin: 0;
 }
 
-.dashboard-container {
-    max-width: 750px;
-    margin: 30px auto;
-    padding: 0 15px;
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 18px;
 }
 
-.create-post, .post-card {
+.header-user span {
+    font-size: 14px;
+    color: #475569;
+}
+
+.dashboard-header button {
+    width: auto;
+    padding: 9px 18px;
+}
+
+
+/* =========================
+   MAIN LAYOUT
+========================= */
+
+.app-layout {
+    display: flex;
+    min-height: calc(100vh - 70px);
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #172554;
+    color: white;
+    padding: 28px 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-heading {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 0 14px;
+    margin-bottom: 18px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar .nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    color: #cbd5e1;
+    background: transparent;
+    text-align: left;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.sidebar .nav-link span {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: #2563eb;
+    color: white;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 12px 5px;
+    color: #cbd5e1;
+    font-size: 13px;
+    border-top: 1px solid #334155;
+}
+
+.sidebar-footer p {
+    margin-top: 7px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.dashboard-container {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 35px;
+}
+
+.page-section {
+    display: none;
+    max-width: 950px;
+    margin: 0 auto;
+}
+
+.page-section.active-section {
+    display: block;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 27px;
+    color: #1e293b;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =========================
+   CARDS AND POSTS
+========================= */
+
+.create-post,
+.post-card,
+.feed {
     background: white;
-    padding: 22px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    padding: 25px;
+    margin-bottom: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.create-post h2,
+.post-card h2,
+.feed h2 {
+    font-size: 19px;
+    color: #1e293b;
+    margin-bottom: 16px;
 }
 
 textarea {
-    width: 100%;
-    min-height: 100px;
-    padding: 12px;
-    margin: 12px 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    min-height: 110px;
     resize: vertical;
-    font-family: Arial, sans-serif;
+    display: block;
+}
+
+.create-post button {
+    min-width: 130px;
 }
 
 .post-card p {
     margin: 12px 0;
-    color: #334155;
+    color: #475569;
+    line-height: 1.6;
 }
 
 .post-card small {
     color: #64748b;
 }
 
-.dashboard-header button {
-    width: auto;
-    padding: 9px 16px;
-    margin-left: 12px;
-}
-
-
-/* Dashboard visual improvements */
-
-.dashboard-container {
-    max-width: 800px;
-    margin: 35px auto;
-}
-
-.create-post,
-.post-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-.create-post h2,
-.feed h2 {
-    color: #1e293b;
-    margin-bottom: 18px;
-}
-
 .post-card > strong {
     display: block;
     color: #2563eb;
     margin-bottom: 12px;
-    font-size: 15px;
-}
-
-.post-card > p {
-    color: #334155;
-    font-size: 16px;
-    line-height: 1.6;
-    margin-bottom: 18px;
 }
 
 .post-card > button {
     width: auto;
     min-width: 90px;
-    padding: 9px 20px;
     margin: 8px 8px 8px 0;
-    border-radius: 7px;
-    font-size: 14px;
 }
 
 .post-card > button:disabled {
@@ -194,101 +331,82 @@ textarea {
     cursor: default;
 }
 
-.post-card > span {
-    color: #64748b;
-    font-size: 14px;
-}
 
-.post-card > input {
-    width: 100%;
-    margin: 12px 0;
-    background: #f8fafc;
-}
+/* =========================
+   PROFILE
+========================= */
 
-.post-card > div {
-    border-top: 1px solid #e2e8f0;
+#profileMessage,
+#postMessage,
+#messageStatus {
     margin-top: 12px;
-    padding-top: 10px;
-}
-
-.post-card > div p {
-    background: #f1f5f9;
-    padding: 10px 12px;
-    margin: 8px 0;
-    border-radius: 7px;
-    color: #475569;
     font-size: 14px;
 }
 
-.post-card > button:hover {
-    transform: translateY(-1px);
-}
 
-@media (max-width: 600px) {
-    .dashboard-container {
-        margin: 20px auto;
-    }
-
-    .post-card,
-    .create-post {
-        padding: 16px;
-    }
-}
-
-
-#profileMessage {
-    margin-top: 10px;
-}
+/* =========================
+   NOTIFICATIONS
+========================= */
 
 #notificationsContainer p {
-    padding: 12px;
+    padding: 13px;
     margin: 8px 0;
-    background: #f1f5f9;
-    border-radius: 7px;
-    color: #334155;
+    background: #f8fafc;
+    border-radius: 8px;
 }
 
 .notification-item button {
     width: auto;
-    padding: 6px 12px;
+    padding: 7px 12px;
     margin-top: 8px;
     font-size: 13px;
 }
 
 
+/* =========================
+   SEARCH AND FRIENDS
+========================= */
+
 #searchResults {
-    margin-top: 15px;
+    margin-top: 18px;
 }
 
 .search-user {
-    padding: 12px;
-    margin: 8px 0;
-    background: #f1f5f9;
-    border-radius: 8px;
+    padding: 14px;
+    margin: 10px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 .search-user button {
     width: auto;
-    padding: 7px 14px;
+    padding: 8px 14px;
 }
 
+
+/* =========================
+   MESSAGING
+========================= */
+
 #messagesContainer {
-    height: 250px;
+    height: 300px;
     overflow-y: auto;
-    padding: 12px;
-    margin: 15px 0;
+    padding: 14px;
+    margin: 16px 0;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    border-radius: 9px;
 }
 
 .chat-message {
-    padding: 9px 12px;
+    padding: 10px 13px;
     margin: 8px 0;
-    border-radius: 8px;
+    border-radius: 9px;
     background: #e2e8f0;
     overflow-wrap: anywhere;
 }
@@ -296,4 +414,530 @@ textarea {
 .chat-message.mine {
     background: #dbeafe;
     text-align: right;
+}
+
+
+/* =========================
+   ACTIVITY FEED
+========================= */
+
+#activityContainer p {
+    padding: 13px;
+    margin: 9px 0;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 205px;
+        min-width: 205px;
+    }
+
+    .dashboard-container {
+        padding: 25px 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-header {
+        padding: 0 15px;
+    }
+
+    .dashboard-header h2 {
+        font-size: 19px;
+    }
+
+    .header-user {
+        gap: 8px;
+    }
+
+    .header-user span {
+        font-size: 12px;
+    }
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .sidebar-heading,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+    }
+
+    .sidebar .nav-link {
+        width: auto;
+        min-width: max-content;
+        padding: 10px;
+    }
+
+    .dashboard-container {
+        padding: 20px 12px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .create-post,
+    .post-card,
+    .feed {
+        padding: 17px;
+    }
+
+    .search-user {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* Modern Social Post Cards */
+
+.social-post {
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.post-author {
+    color: #1d4ed8;
+    font-size: 15px;
+}
+
+.post-label {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.post-content {
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    margin-bottom: 18px;
+}
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.post-actions button {
+    width: auto;
+    padding: 8px 16px;
+}
+
+.like-button {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.like-button:hover {
+    background: #dbeafe;
+}
+
+.like-button:disabled {
+    background: #dbeafe;
+    color: #1d4ed8;
+    cursor: default;
+}
+
+.like-count {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.comments-section {
+    padding-top: 15px;
+}
+
+.comment-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.comment-input {
+    flex: 1;
+    margin: 0;
+    min-width: 0;
+    background: #f8fafc;
+}
+
+.comment-form button {
+    width: auto;
+    white-space: nowrap;
+}
+
+.comments-list {
+    margin-top: 12px;
+}
+
+.comments-list p {
+    background: #f1f5f9;
+    padding: 10px 13px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 500px) {
+    .comment-form {
+        flex-wrap: wrap;
+    }
+
+    .comment-input {
+        flex-basis: 100%;
+    }
+}
+
+
+/* =========================
+   PROFILE DESIGN
+========================= */
+
+.profile-card {
+    max-width: 750px;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 0 22px;
+}
+
+.profile-avatar {
+    width: 85px;
+    height: 85px;
+    min-width: 85px;
+    border-radius: 50%;
+    background: #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+}
+
+.profile-details h2 {
+    margin: 0 0 8px;
+    color: #1e293b;
+}
+
+.profile-details p {
+    color: #64748b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.profile-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.profile-edit h3 {
+    margin-bottom: 18px;
+    font-size: 17px;
+}
+
+.profile-edit label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #475569;
+    margin-top: 14px;
+}
+
+.profile-edit input {
+    margin-top: 8px;
+}
+
+.profile-edit button {
+    width: auto;
+    min-width: 140px;
+    margin-top: 12px;
+}
+
+@media (max-width: 500px) {
+    .profile-top {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .profile-avatar {
+        width: 65px;
+        height: 65px;
+        min-width: 65px;
+        font-size: 29px;
+    }
+}
+
+
+/* =========================
+   MODERN CHAT DESIGN
+========================= */
+
+.chat-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.chat-avatar {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+.chat-header h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.chat-status {
+    font-size: 12px;
+    color: #64748b;
+}
+
+#messagesContainer {
+    height: 380px;
+    overflow-y: auto;
+    padding: 20px;
+    margin: 0;
+    background: #f8fafc;
+    border: none;
+    border-radius: 0;
+}
+
+.chat-message {
+    width: fit-content;
+    max-width: 75%;
+    padding: 11px 15px;
+    margin: 10px 0;
+    border-radius: 12px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.chat-message.mine {
+    margin-left: auto;
+    background: #2563eb;
+    color: white;
+    text-align: left;
+}
+
+.chat-composer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chat-composer input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    background: #f8fafc;
+}
+
+.chat-composer button {
+    width: auto;
+    white-space: nowrap;
+    padding: 12px 20px;
+}
+
+#messageStatus {
+    padding: 0 18px 12px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 500px) {
+    #messagesContainer {
+        height: 320px;
+        padding: 12px;
+    }
+
+    .chat-composer {
+        gap: 6px;
+        padding: 10px;
+    }
+
+    .chat-composer button {
+        padding: 11px;
+    }
+}
+
+
+/* =========================
+   NOTIFICATIONS
+========================= */
+
+#notificationsContainer,
+#friendRequestsContainer,
+#friendsContainer,
+#activityContainer,
+#searchResults {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#notificationsContainer > p,
+#activityContainer > p,
+#friendsContainer > p {
+    padding: 15px;
+    margin: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.notification-item {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.notification-item p {
+    margin: 0 0 10px;
+}
+
+.notification-item button {
+    width: auto;
+    padding: 8px 13px;
+}
+
+/* =========================
+   FRIEND REQUESTS
+========================= */
+
+#friendRequestsContainer .search-user {
+    margin: 0;
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+#friendRequestsContainer .search-user button {
+    margin: 4px;
+    padding: 8px 15px;
+}
+
+/* =========================
+   MY FRIENDS
+========================= */
+
+#friendsContainer > p {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#friendsContainer > p::before {
+    content: "👤";
+    font-size: 20px;
+}
+
+/* =========================
+   USER SEARCH
+========================= */
+
+#searchResults .search-user {
+    margin: 0;
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: 0.2s;
+}
+
+#searchResults .search-user:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+#searchResults .search-user span {
+    font-weight: 600;
+    color: #334155;
+}
+
+#searchResults .search-user button {
+    width: auto;
+    padding: 9px 14px;
+}
+
+/* =========================
+   ACTIVITY FEED
+========================= */
+
+#activityContainer > p {
+    border-left: 4px solid #2563eb;
+}
+
+/* =========================
+   GENERAL EMPTY STATES
+========================= */
+
+#notificationsContainer:empty,
+#friendRequestsContainer:empty,
+#friendsContainer:empty,
+#activityContainer:empty,
+#searchResults:empty {
+    display: none;
 }

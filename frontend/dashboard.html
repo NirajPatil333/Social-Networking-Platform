@@ -4,118 +4,243 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Network - Home</title>
+    <title>SocialConnect - Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+    <!-- Top Header -->
     <header class="dashboard-header">
-        <h2>Social Network</h2>
-        <div>
+        <h2>SocialConnect</h2>
+
+        <div class="header-user">
             <span id="welcomeUser"></span>
             <button id="logoutBtn">Logout</button>
         </div>
     </header>
 
-    <main class="dashboard-container">
+    <div class="app-layout">
 
-        <!-- User Profile -->
-        <section class="post-card">
-            <h2>My Profile</h2>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-heading">MENU</div>
 
-            <p id="profileUsername">Loading profile...</p>
-            <p id="profileEmail"></p>
+            <nav class="sidebar-nav">
+                <button class="nav-link active" data-section="dashboard">
+                    <span>⌂</span> Dashboard
+                </button>
 
-            <input type="text" id="newUsername" placeholder="Enter new username">
+                <button class="nav-link" data-section="profile">
+                    <span>👤</span> My Profile
+                </button>
 
-            <input type="text" id="profilePhoto" placeholder="Profile photo URL (optional)">
+                <button class="nav-link" data-section="notifications">
+                    <span>🔔</span> Notifications
+                </button>
 
-            <button id="updateProfileBtn">Update Profile</button>
-            <p id="profileMessage"></p>
-        </section>
+                <button class="nav-link" data-section="requests">
+                    <span>🤝</span> Friend Requests
+                </button>
 
-        <!-- Notifications -->
-        <section class="post-card">
-            <h2>Notifications</h2>
-            <div id="notificationsContainer">
-                Loading notifications...
+                <button class="nav-link" data-section="friends">
+                    <span>👥</span> My Friends
+                </button>
+
+                <button class="nav-link" data-section="search">
+                    <span>🔍</span> Find People
+                </button>
+
+                <button class="nav-link" data-section="messages">
+                    <span>💬</span> Messages
+                </button>
+
+                <button class="nav-link" data-section="activity">
+                    <span>📊</span> Activity Feed
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                SocialConnect
+                <p>Connect with people</p>
             </div>
-        </section>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-container">
+
+            <!-- Dashboard / Posts -->
+            <section id="dashboard" class="page-section active-section">
+
+                <div class="page-heading">
+                    <h1>Dashboard</h1>
+                    <p>Share your thoughts and see what's happening.</p>
+                </div>
+
+                <section class="create-post">
+                    <h2>Create a Post</h2>
+
+                    <textarea id="postContent" placeholder="What's on your mind?"></textarea>
+
+                    <button id="createPostBtn">Publish Post</button>
+                    <p id="postMessage"></p>
+                </section>
+
+                <section class="feed">
+                    <h2>Recent Posts</h2>
+                    <div id="postsContainer"></div>
+                </section>
+
+            </section>
+
+            <!-- Profile -->
+
+            <section id="profile" class="page-section">
+
+                <div class="page-heading">
+                    <h1>My Profile</h1>
+                    <p>Manage your account information.</p>
+                </div>
+
+                <section class="post-card profile-card">
+
+                    <div class="profile-top">
+                        <div class="profile-avatar">👤</div>
+
+                        <div class="profile-details">
+                            <h2 id="profileUsername">Loading profile...</h2>
+                            <p id="profileEmail"></p>
+                        </div>
+                    </div>
+
+                    <div class="profile-divider"></div>
+
+                    <div class="profile-edit">
+                        <h3>Edit Profile</h3>
+
+                        <label for="newUsername">Username</label>
+                        <input type="text" id="newUsername" placeholder="Enter new username">
+
+                        <label for="profilePhoto">Profile Photo URL</label>
+                        <input type="text" id="profilePhoto" placeholder="Profile photo URL (optional)">
+
+                        <button id="updateProfileBtn">Save Changes</button>
+
+                        <p id="profileMessage"></p>
+                    </div>
+
+                </section>
+            </section>
 
 
-        <!-- Friend Requests -->
-        <section class="post-card">
-            <h2>Friend Requests</h2>
+            <!-- Notifications -->
+            <section id="notifications" class="page-section">
+                <div class="page-heading">
+                    <h1>Notifications</h1>
+                    <p>Stay updated with your activities.</p>
+                </div>
 
-            <div id="friendRequestsContainer">
-                Loading friend requests...
-            </div>
-        </section>
+                <section class="post-card">
+                    <div id="notificationsContainer">
+                        Loading notifications...
+                    </div>
+                </section>
+            </section>
 
-        <!-- My Connections -->
-        <section class="post-card">
-            <h2>My Friends</h2>
+            <!-- Friend Requests -->
+            <section id="requests" class="page-section">
+                <div class="page-heading">
+                    <h1>Friend Requests</h1>
+                    <p>Manage your incoming friend requests.</p>
+                </div>
 
-            <div id="friendsContainer">
-                Loading friends...
-            </div>
-        </section>
+                <section class="post-card">
+                    <div id="friendRequestsContainer">
+                        Loading friend requests...
+                    </div>
+                </section>
+            </section>
+
+            <!-- Friends -->
+            <section id="friends" class="page-section">
+                <div class="page-heading">
+                    <h1>My Friends</h1>
+                    <p>View your connections.</p>
+                </div>
+
+                <section class="post-card">
+                    <div id="friendsContainer">
+                        Loading friends...
+                    </div>
+                </section>
+            </section>
+
+            <!-- User Search -->
+            <section id="search" class="page-section">
+                <div class="page-heading">
+                    <h1>Find People</h1>
+                    <p>Discover and connect with other users.</p>
+                </div>
+
+                <section class="post-card">
+                    <input type="text" id="searchUsername" placeholder="Search users by username...">
+
+                    <button id="searchUsersBtn">Search</button>
+
+                    <div id="searchResults"></div>
+                </section>
+            </section>
+
+            <!-- Messages -->
+
+            <section id="messages" class="page-section">
+
+                <div class="page-heading">
+                    <h1>Messages</h1>
+                    <p>Stay connected with your people.</p>
+                </div>
+
+                <section class="post-card chat-card">
+
+                    <div class="chat-header">
+                        <div class="chat-avatar">👤</div>
+                        <div>
+                            <h3 id="chatWith">Select a user to start chatting.</h3>
+                            <span class="chat-status">Conversation</span>
+                        </div>
+                    </div>
+
+                    <div id="messagesContainer">
+                    </div>
+
+                    <div class="chat-composer">
+                        <input type="text" id="messageInput" placeholder="Type your message...">
+
+                        <button id="sendMessageBtn">Send ➤</button>
+                    </div>
+
+                    <p id="messageStatus"></p>
+
+                </section>
+            </section>
 
 
-        <!-- Activity Feed -->
-        <section class="post-card">
-            <h2>Recent Activity</h2>
+            <!-- Activity Feed -->
+            <section id="activity" class="page-section">
+                <div class="page-heading">
+                    <h1>Activity Feed</h1>
+                    <p>See recent activity on the platform.</p>
+                </div>
 
-            <div id="activityContainer">
-                Loading activity...
-            </div>
-        </section>
+                <section class="post-card">
+                    <div id="activityContainer">
+                        Loading activity...
+                    </div>
+                </section>
+            </section>
 
-
-
-        <!-- User Search -->
-        <section class="post-card">
-            <h2>Find People</h2>
-
-            <input type="text" id="searchUsername" placeholder="Search users by username...">
-
-            <button id="searchUsersBtn">Search</button>
-
-            <div id="searchResults"></div>
-        </section>
-
-        <!-- Messaging -->
-        <section class="post-card">
-            <h2>Messages</h2>
-
-            <p id="chatWith">Select a user to start chatting.</p>
-
-            <div id="messagesContainer"></div>
-
-            <input type="text" id="messageInput" placeholder="Write a message...">
-
-            <button id="sendMessageBtn">Send Message</button>
-            <p id="messageStatus"></p>
-        </section>
-
-
-
-        <section class="create-post">
-            <h2>Create a Post</h2>
-
-            <textarea id="postContent" placeholder="What's on your mind?"></textarea>
-
-            <button id="createPostBtn">Publish Post</button>
-            <p id="postMessage"></p>
-        </section>
-
-        <section class="feed">
-            <h2>Recent Posts</h2>
-            <div id="postsContainer"></div>
-        </section>
-
-    </main>
+        </main>
+    </div>
 
     <script src="dashboard.js"></script>
 </body>
